@@ -14,15 +14,18 @@ jobs:
           gradle-version: '8.9'
       - name: Prepare project
         run: |
-          mkdir -p app/src/main/java/com/example/mycat
-          cp MainActivity*.java app/src/main/java/com/example/mycat/MainActivity.java
-          cp AndroidManifest*.xml app/src/main/AndroidManifest.xml
+          get() { find . -path ./app -prune -o -name "$1" -print | head -n 1; }
+          mkdir -p app/src/main/java/com/example/mycat app/src/main/res/drawable-nodpi
+          cp "$(get 'App*.java')" app/src/main/java/com/example/mycat/MainActivity.java
+          cp "$(get 'App*.xml')" app/src/main/AndroidManifest.xml
+          cp "$(get 'sticker*.png')" app/src/main/res/drawable-nodpi/sticker.png
+          cp "$(get 'icon*.png')" app/src/main/res/drawable-nodpi/icon.png
           echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }" > settings.gradle
           echo "dependencyResolutionManagement { repositories { google(); mavenCentral() } }" >> settings.gradle
           echo "include ':app'" >> settings.gradle
           echo "plugins { id 'com.android.application' version '8.7.3' }" > app/build.gradle
           echo "android { namespace 'com.example.mycat'; compileSdk 35" >> app/build.gradle
-          echo "defaultConfig { minSdk 26; targetSdk 35; versionCode 1; versionName '1.0' } }" >> app/build.gradle
+          echo "defaultConfig { minSdk 26; targetSdk 35; versionCode 2; versionName '2.0' } }" >> app/build.gradle
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
